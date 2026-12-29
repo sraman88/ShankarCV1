@@ -27,7 +27,7 @@
   ];
   const EACH = 3.3, LOOP = VISITS.length * EACH + 3.5, INK = '#111';
   const SKIN = ['#8d5a3a', '#c98f62', '#6f4429', '#b97c50', '#e0ac7e'];
-  const start = performance.now() + (still.matches || scrollY > 40 ? 0 : 3000); // wait for the CV sheet
+  const start = performance.now() + (still.matches || scrollY > 40 ? 0 : 1900); // wait for the CV sheet
   let W = 0, H = 0, visible = true, frame = 0;
 
   const ease = p => { p = Math.min(1, Math.max(0, p)); return p * p * (3 - 2 * p); };
@@ -60,16 +60,18 @@
   function me(x, y, k, lean, point) {
     // chair, shirt, arms, head with beard, then the table in front
     box(x - 25 * k, y - 62 * k, 50 * k, 60 * k, 12 * k, '#b85200');
-    box(x - 22 * k, y - 52 * k, 44 * k, 56 * k, 15 * k, INK);
-    ctx.lineCap = 'round'; ctx.lineWidth = 9 * k; ctx.strokeStyle = '#9a623e';
+    box(x - 22 * k, y - 52 * k, 44 * k, 56 * k, 15 * k, '#27375a');
+    const tri = (pts, fill) => { ctx.fillStyle = fill; ctx.beginPath(); pts.forEach(([a, b]) => ctx.lineTo(x + a * k, y + b * k)); ctx.fill(); };
+    tri([[-10, -54], [10, -54], [0, -14]], '#cfe2f7'); tri([[-3, -50], [3, -50], [4, -22], [0, -14], [-4, -22]], '#1d3f8f');
+    ctx.lineCap = 'round'; ctx.lineWidth = 9 * k; ctx.strokeStyle = '#27375a';
     const arm = (sx, tx, ty) => { ctx.beginPath(); ctx.moveTo(sx, y - 34 * k); ctx.lineTo(tx, ty); ctx.stroke(); };
     arm(x - 19 * k, x - 34 * k, y - 10 * k);
     if (point > 0) arm(x + 19 * k, x + (30 + 14 * point) * k, y - (10 + 34 * point) * k); else arm(x + 19 * k, x + 32 * k, y - 10 * k);
     const hx = x + lean * 3 * k, hy = y - 74 * k;
     dot(hx - 17 * k, hy + 1 * k, 4 * k, '#9a623e'); dot(hx + 17 * k, hy + 1 * k, 4 * k, '#9a623e');
     ctx.fillStyle = '#a96d46'; ctx.beginPath(); ctx.ellipse(hx, hy, 17 * k, 21 * k, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#2a2320'; ctx.beginPath(); ctx.ellipse(hx, hy, 17 * k, 21.5 * k, 0, .12, Math.PI - .12); ctx.quadraticCurveTo(hx, hy + 9 * k, hx + 17 * k, hy + 2.5 * k); ctx.fill();
-    ctx.strokeStyle = '#f3e4d8'; ctx.lineWidth = 2.2 * k; ctx.beginPath(); ctx.arc(hx + lean * k, hy + 9 * k, 5 * k, .3, Math.PI - .3); ctx.stroke();
+    ctx.strokeStyle = '#2a2320'; ctx.lineWidth = 4.6 * k; ctx.beginPath(); ctx.moveTo(hx + (lean - 8) * k, hy + 9 * k); ctx.quadraticCurveTo(hx + lean * k, hy + 3 * k, hx + (lean + 8) * k, hy + 9 * k); ctx.stroke();
+    ctx.strokeStyle = '#5b2f1c'; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.arc(hx + lean * k, hy + 9 * k, 5 * k, .5, Math.PI - .5); ctx.stroke();
     for (const d of [-6.5, 6.5]) {
       dot(hx + (d + lean * 1.5) * k, hy - 3 * k, 2.1 * k, INK);
       ctx.strokeStyle = '#2a2320'; ctx.lineWidth = 2.4 * k; ctx.beginPath(); ctx.moveTo(hx + (d - 3.5 + lean * 1.5) * k, hy - 8.5 * k); ctx.lineTo(hx + (d + 3.5 + lean * 1.5) * k, hy - 8.5 * k); ctx.stroke();
@@ -163,9 +165,9 @@
       btn.classList.add('wait');
       sheet.classList.add('go');
       await sheet.animate([{ transform: 'translateY(60vh) rotate(5deg)' }, { transform: 'none' }],
-        { duration: 550, easing: 'cubic-bezier(.2,.9,.3,1)' }).finished;
-      await new Promise(r => setTimeout(r, 1600));
-      const h = sheet.offsetHeight, opt = { duration: 850, easing: 'cubic-bezier(.6,0,.35,1)', fill: 'forwards' };
+        { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1)' }).finished;
+      await new Promise(r => setTimeout(r, 650));
+      const h = sheet.offsetHeight, opt = { duration: 480, easing: 'cubic-bezier(.6,0,.35,1)', fill: 'forwards' };
       tube.style.opacity = 1;
       page.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], opt);
       await tube.animate([{ transform: 'none' }, { transform: `translateY(${-h}px)` }], opt).finished;
@@ -176,7 +178,7 @@
         { transform: `${base} scale(1)` },
         { transform: `translate(${dx * .55}px,${dy * .5 - 70 - h}px) rotate(-14deg) scale(${(1 + s) / 2})`, offset: .5 },
         { transform: `translate(${dx}px,${dy - h}px) scale(${s})` },
-      ], { duration: 700, easing: 'ease-in-out', fill: 'forwards' }).finished;
+      ], { duration: 430, easing: 'ease-in-out', fill: 'forwards' }).finished;
       done();
       btn.animate([{ transform: 'none' }, { transform: 'translateY(6px)' }, { transform: 'none' }], { duration: 260 });
     };
@@ -191,12 +193,13 @@
   const sys = document.getElementById('sys'), still = matchMedia('(prefers-reduced-motion: reduce)');
   const NS = 'http://www.w3.org/2000/svg', el = id => document.getElementById('s-' + id);
   const add = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return parent.appendChild(n); };
-  const svg = add('svg', { 'aria-hidden': 'true' }, sys), wires = add('g', {}, svg), tokens = add('g', {}, svg);
+  const svg = add('svg', { 'aria-hidden': 'true' }, sys), wires = add('g', {}, svg);
+  const tokens = add('g', {}, add('svg', { 'aria-hidden': 'true', class: 'top' }, sys)); // above the boxes
   const defs = add('defs', {}, svg);
   for (const [id, fill] of [['tip', '#111'], ['tip-lead', '#e06400']])
-    add('path', { d: 'M0 0L10 5L0 10z', style: `fill:${fill};stroke:none;animation:none` }, add('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 13, markerHeight: 13, markerUnits: 'userSpaceOnUse', orient: 'auto' }, defs));
+    add('path', { d: 'M0 0L10 5L0 10z', style: `fill:${fill};stroke:none;animation:none` }, add('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 26, markerHeight: 26, markerUnits: 'userSpaceOnUse', orient: 'auto' }, defs));
   const NAMES = ['dir', 'req', 'plan', 'in', 'out', 'match', 'start', 'rev', 'team'];
-  let P = {};
+  let P = {}, F = {};
 
   function layout() {
     // Offsets, not rects, so a lifted card does not move its lines
@@ -219,8 +222,13 @@
         : `M${rev.r} ${rev.y}h8q16 0 16 -16V${plan.y + 16}q0 -16 -16 -16H${plan.r}`,
     };
     if (wide) Object.assign(d, { dir2: down(dir, plan), dir3: down(dir, match), team2: `M${req.x} ${team.t}V${req.b}` });
-    wires.replaceChildren(); P = {};
-    for (const k in d) P[k] = add('path', { d: d[k], class: /dir|team/.test(k) ? 'lead-line' : '', 'marker-end': `url(#tip${/dir|team/.test(k) ? '-lead' : ''})` }, wires);
+    wires.replaceChildren(); P = {}; F = {};
+    for (const k in d) {
+      const lead = /dir|team/.test(k);
+      P[k] = add('path', { d: d[k], class: 'wire pipe' + (lead ? ' lead-line' : '') }, wires);
+      F[k] = add('path', { d: d[k], class: 'wire fill', pathLength: 1, 'stroke-dashoffset': 1 }, wires);
+      add('path', { d: d[k], class: 'wire dash', 'marker-end': `url(#tip${lead ? '-lead' : ''})` }, wires);
+    }
   }
 
   // Tokens: a role card, a person from each queue, and a pulse
@@ -238,22 +246,27 @@
 
   // [start, end, token, path] and [start, end, box]. Seconds.
   const MOVES = [
-    [.8, 1.6, 'p1', 'dir1'], [.8, 1.6, 'p2', 'dir2'], [.8, 1.6, 'p3', 'dir3'],
-    [2.6, 3.4, 'role', 'a'], [4.4, 5.2, 'role', 'in1'], [4.4, 5.2, 'role2', 'out1'],
-    [6.2, 7, 'inside', 'in2'], [6.2, 7, 'market', 'out2'], [8, 8.8, 'placed', 'b'],
-    [9.8, 10.8, 'p1', 'c'], [9.8, 10.8, 'p2', 'team1'], [9.8, 10.8, 'p3', 'team2'], [12, 13.2, 'p1', 'loop'],
+    [.5, 1.3, 'p1', 'dir1'], [.5, 1.3, 'p2', 'dir2'], [.5, 1.3, 'p3', 'dir3'],
+    [2.1, 2.8, 'role', 'a'], [3.7, 4.4, 'role', 'in1'], [3.7, 4.4, 'role2', 'out1'],
+    [5.2, 5.9, 'inside', 'in2'], [5.2, 5.9, 'market', 'out2'], [7, 7.7, 'placed', 'b'],
+    [8.5, 9.4, 'p1', 'c'], [8.5, 9.4, 'p2', 'team1'], [8.5, 9.4, 'p3', 'team2'], [10.3, 11.4, 'p1', 'loop'],
   ];
-  const LIT = [[0, 1.2, 'dir'], [1.6, 2.9, 'req'], [3.4, 4.7, 'plan'], [5.2, 6.5, 'in'], [5.2, 6.5, 'out'], [7, 8.3, 'match'], [8.8, 10.1, 'start'], [9.5, 10.8, 'team'], [10.8, 12.3, 'rev'], [13.2, 14.2, 'plan']];
-  const LOOP = 14.4;
+  const LIT = [[0, 1, 'dir'], [1.3, 2.4, 'req'], [2.8, 4, 'plan'], [4.4, 5.5, 'in'], [4.4, 5.5, 'out'], [5.9, 7.3, 'match'], [7.7, 8.8, 'start'], [8.1, 9.2, 'team'], [9.4, 10.6, 'rev'], [11.4, 12.4, 'plan']];
+  const LOOP = 12.6;
   let from = 0, frame = 0;
   function tick(now) {
     const s = (now - from) / 1000, t = s % LOOP, inside = Math.floor(s / LOOP) % 2 === 0; // the route alternates
     for (const k in T) T[k].style.display = 'none';
+    for (const [a, b, , path] of MOVES) if (F[path]) {
+      const p = Math.min(1, Math.max(0, (t - a) / (b - a))); // the trail stays filled until the round ends
+      F[path].setAttribute('stroke-dashoffset', 1.001 - p * p * (3 - 2 * p));
+      F[path].style.opacity = Math.min(1, (LOOP - t) / .5);
+    }
     for (const [a, b, name, path] of MOVES) {
       if (t < a || t > b || !P[path]) continue;
       const p = (t - a) / (b - a), e = p * p * (3 - 2 * p), at = P[path].getPointAtLength(P[path].getTotalLength() * e);
       const g = T[name === 'placed' ? (inside ? 'placedIn' : 'placedOut') : name];
-      g.style.display = ''; g.setAttribute('transform', `translate(${at.x} ${at.y}) scale(${sys.clientWidth > 700 ? 1.5 : 1.15})`);
+      g.style.display = ''; g.setAttribute('transform', `translate(${at.x} ${at.y}) scale(${sys.clientWidth > 700 ? 2 : 1.5})`);
     }
     for (const n of NAMES) el(n).classList.toggle('on', LIT.some(([a, b, m]) => m === n && t >= a && t < b));
     frame = requestAnimationFrame(tick);
