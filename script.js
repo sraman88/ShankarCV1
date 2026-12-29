@@ -95,3 +95,61 @@
   sizeWatch.observe(canvas);
   document.fonts?.ready.then(kick);
 }
+
+// Detailed CV sheet: shown first, rolls up like a newspaper, slides into the button.
+// It never blocks the page, and is skipped for reduced motion or a restored scroll position.
+{
+  const btn = document.getElementById('cvbtn'), sheet = document.getElementById('sheet');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm && scrollY < 40 && !location.hash && sheet.animate) {
+    const page = sheet.querySelector('.page'), tube = sheet.querySelector('.tube');
+    const done = () => { sheet.remove(); btn.classList.remove('wait'); };
+    const run = async () => {
+      btn.classList.add('wait');
+      sheet.classList.add('go');
+      await sheet.animate([{ transform: 'translateY(60vh) rotate(5deg)' }, { transform: 'none' }],
+        { duration: 550, easing: 'cubic-bezier(.2,.9,.3,1)' }).finished;
+      await new Promise(r => setTimeout(r, 1600));
+      const h = sheet.offsetHeight, opt = { duration: 850, easing: 'cubic-bezier(.6,0,.35,1)', fill: 'forwards' };
+      tube.style.opacity = 1;
+      page.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], opt);
+      await tube.animate([{ transform: 'none' }, { transform: `translateY(${-h}px)` }], opt).finished;
+      const from = tube.getBoundingClientRect(), to = btn.querySelector('.roll').getBoundingClientRect();
+      const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height / 2 - from.top - from.height / 2;
+      const s = to.width / from.width, base = `translateY(${-h}px)`;
+      await tube.animate([
+        { transform: `${base} scale(1)` },
+        { transform: `translate(${dx * .55}px,${dy * .5 - 70 - h}px) rotate(-14deg) scale(${(1 + s) / 2})`, offset: .5 },
+        { transform: `translate(${dx}px,${dy - h}px) scale(${s})` },
+      ], { duration: 700, easing: 'ease-in-out', fill: 'forwards' }).finished;
+      done();
+      btn.animate([{ transform: 'none' }, { transform: 'translateY(6px)' }, { transform: 'none' }], { duration: 260 });
+    };
+    // Scrolling, clicking or typing skips straight to the button
+    for (const e of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(e, done, { once: true, passive: true });
+    run().catch(done);
+  }
+}
+
+// Scroll ride, current nav link, and the job shown on the Experience rail
+{
+  const root = document.documentElement;
+  const links = [...document.querySelectorAll('nav a[href^="#"]')];
+  const parts = links.map(a => document.querySelector(a.hash));
+  const jobs = [...document.querySelectorAll('.jobs>li')], bars = [...document.querySelectorAll('.rail i')];
+  let queued = false;
+  function update() {
+    queued = false;
+    root.style.setProperty('--p', Math.min(1, scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4));
+    const at = parts.findLastIndex(el => el.getBoundingClientRect().top < innerHeight * .4);
+    links.forEach((a, i) => a.classList.toggle('here', i === at && parts[i].getBoundingClientRect().bottom > 90));
+    const k = Math.max(0, jobs.findLastIndex(el => el.getBoundingClientRect().top < 340));
+    bars.forEach((b, i) => b.classList.toggle('on', i === k));
+    document.getElementById('railname').textContent = jobs[k].dataset.n;
+    document.getElementById('railyear').textContent = jobs[k].dataset.y;
+  }
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask);
+  update();
+}
