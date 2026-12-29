@@ -186,6 +186,89 @@
   }
 }
 
+// How I operate: a role travels through the system, picks up a person and feeds the next plan
+{
+  const sys = document.getElementById('sys'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  const NS = 'http://www.w3.org/2000/svg', el = id => document.getElementById('s-' + id);
+  const add = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return parent.appendChild(n); };
+  const svg = add('svg', { 'aria-hidden': 'true' }, sys), wires = add('g', {}, svg), tokens = add('g', {}, svg);
+  const defs = add('defs', {}, svg);
+  for (const [id, fill] of [['tip', '#111'], ['tip-lead', '#e06400']])
+    add('path', { d: 'M0 0L10 5L0 10z', style: `fill:${fill};stroke:none;animation:none` }, add('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 13, markerHeight: 13, markerUnits: 'userSpaceOnUse', orient: 'auto' }, defs));
+  const NAMES = ['dir', 'req', 'plan', 'in', 'out', 'match', 'start', 'rev', 'team'];
+  let P = {};
+
+  function layout() {
+    // Offsets, not rects, so a lifted card does not move its lines
+    const at = {};
+    for (const n of NAMES) {
+      const e = el(n); let x = 0, y = 0;
+      for (let q = e; q && q !== sys; q = q.offsetParent) { x += q.offsetLeft; y += q.offsetTop; }
+      at[n] = { l: x, t: y, r: x + e.offsetWidth, b: y + e.offsetHeight, x: x + e.offsetWidth / 2, y: y + e.offsetHeight / 2 };
+    }
+    const { dir, req, plan, match, start, rev, team } = at, wide = plan.l > req.r;
+    const down = (a, b, x = b.x) => `M${x} ${a.b}V${b.t}`;
+    const side = (a, b) => { const m = (a.r + b.l) / 2; return `M${a.r} ${a.y}C${m} ${a.y} ${m} ${b.y} ${b.l} ${b.y}`; };
+    const drop = (a, b) => { const m = (a.b + b.t) / 2; return `M${a.x} ${a.b}C${a.x} ${m} ${b.x} ${m} ${b.x} ${b.t}`; };
+    const go = wide ? side : drop;
+    const d = {
+      dir1: down(dir, req), a: go(req, plan), in1: go(plan, at.in), out1: go(plan, at.out),
+      in2: go(at.in, match), out2: go(at.out, match), b: go(match, start), team1: `M${rev.x} ${team.t}V${rev.b}`,
+      c: wide ? `M${start.x} ${start.b}V${rev.y - 16}Q${start.x} ${rev.y} ${start.x - 16} ${rev.y}H${rev.r}` : drop(start, rev),
+      loop: wide ? `M${rev.l} ${rev.y}H${plan.x + 16}Q${plan.x} ${rev.y} ${plan.x} ${rev.y - 16}V${plan.b}`
+        : `M${rev.r} ${rev.y}h8q16 0 16 -16V${plan.y + 16}q0 -16 -16 -16H${plan.r}`,
+    };
+    if (wide) Object.assign(d, { dir2: down(dir, plan), dir3: down(dir, match), team2: `M${req.x} ${team.t}V${req.b}` });
+    wires.replaceChildren(); P = {};
+    for (const k in d) P[k] = add('path', { d: d[k], class: /dir|team/.test(k) ? 'lead-line' : '', 'marker-end': `url(#tip${/dir|team/.test(k) ? '-lead' : ''})` }, wires);
+  }
+
+  // Tokens: a role card, a person from each queue, and a pulse
+  const role = g => add('rect', { x: -11, y: -11, width: 22, height: 22, rx: 6, fill: '#ff8a1f', stroke: '#111', 'stroke-width': 3 }, g);
+  const person = (g, shirt, dx = 0) => {
+    add('rect', { x: dx - 9, y: -3, width: 18, height: 18, rx: 6, fill: shirt, stroke: '#111', 'stroke-width': 2.5 }, g);
+    add('circle', { cx: dx, cy: -10, r: 7, fill: '#a96d46', stroke: '#111', 'stroke-width': 2 }, g);
+  };
+  const make = f => { const g = add('g', {}, tokens); f(g); return g; };
+  const T = {
+    role: make(role), role2: make(role), inside: make(g => person(g, '#fff')), market: make(g => person(g, '#111')),
+    placedIn: make(g => { role(g); person(g, '#fff', 17); }), placedOut: make(g => { role(g); person(g, '#111', 17); }),
+  };
+  for (const k of ['p1', 'p2', 'p3']) T[k] = make(g => add('circle', { r: 8, fill: '#e06400', stroke: '#111', 'stroke-width': 2.5 }, g));
+
+  // [start, end, token, path] and [start, end, box]. Seconds.
+  const MOVES = [
+    [.8, 1.6, 'p1', 'dir1'], [.8, 1.6, 'p2', 'dir2'], [.8, 1.6, 'p3', 'dir3'],
+    [2.6, 3.4, 'role', 'a'], [4.4, 5.2, 'role', 'in1'], [4.4, 5.2, 'role2', 'out1'],
+    [6.2, 7, 'inside', 'in2'], [6.2, 7, 'market', 'out2'], [8, 8.8, 'placed', 'b'],
+    [9.8, 10.8, 'p1', 'c'], [9.8, 10.8, 'p2', 'team1'], [9.8, 10.8, 'p3', 'team2'], [12, 13.2, 'p1', 'loop'],
+  ];
+  const LIT = [[0, 1.2, 'dir'], [1.6, 2.9, 'req'], [3.4, 4.7, 'plan'], [5.2, 6.5, 'in'], [5.2, 6.5, 'out'], [7, 8.3, 'match'], [8.8, 10.1, 'start'], [9.5, 10.8, 'team'], [10.8, 12.3, 'rev'], [13.2, 14.2, 'plan']];
+  const LOOP = 14.4;
+  let from = 0, frame = 0;
+  function tick(now) {
+    const s = (now - from) / 1000, t = s % LOOP, inside = Math.floor(s / LOOP) % 2 === 0; // the route alternates
+    for (const k in T) T[k].style.display = 'none';
+    for (const [a, b, name, path] of MOVES) {
+      if (t < a || t > b || !P[path]) continue;
+      const p = (t - a) / (b - a), e = p * p * (3 - 2 * p), at = P[path].getPointAtLength(P[path].getTotalLength() * e);
+      const g = T[name === 'placed' ? (inside ? 'placedIn' : 'placedOut') : name];
+      g.style.display = ''; g.setAttribute('transform', `translate(${at.x} ${at.y}) scale(${sys.clientWidth > 700 ? 1.5 : 1.15})`);
+    }
+    for (const n of NAMES) el(n).classList.toggle('on', LIT.some(([a, b, m]) => m === n && t >= a && t < b));
+    frame = requestAnimationFrame(tick);
+  }
+  for (const k in T) T[k].style.display = 'none';
+  new ResizeObserver(layout).observe(sys);
+  document.fonts?.ready.then(layout);
+  let paused = 0;
+  new IntersectionObserver(([e]) => {
+    cancelAnimationFrame(frame);
+    if (e.isIntersecting && !still.matches) { from = performance.now() - paused; frame = requestAnimationFrame(tick); }
+    else if (from) paused = performance.now() - from;
+  }).observe(sys);
+}
+
 // Scroll ride, current nav link, and the job shown on the Experience rail
 {
   const root = document.documentElement;

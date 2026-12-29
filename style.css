@@ -66,18 +66,20 @@ nav .btn{min-height:44px;font-size:15px}
 .mx{display:grid;grid-template-columns:8em minmax(0,1fr) minmax(0,1fr);gap:8px}
 .mx h4{margin:0;align-self:center;font-size:19px}.mx div{border-radius:14px;padding:16px 20px;line-height:1.45}
 .mx .x{background:#ffe3c4}.mx .n{background:var(--mint)}.mx .hd{font-weight:700;padding-block:10px}.mx .x.hd{grid-column:2;background:var(--orange)}.mx .n.hd{background:#7fdcc2}
-/* System diagram */
-.sys{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;gap:0 34px;margin-top:48px}
-.node{position:relative;border:3px solid var(--ink);border-radius:18px;padding:20px 18px;background:#fff;align-self:center}
-.node h3{font-size:20px}.node p{font-size:15px;line-height:1.45;margin-top:8px}
-.node:not(:first-child)::before{content:"";position:absolute;right:calc(100% + 3px);top:50%;width:34px;height:3px;margin-top:-1px;background:var(--ink)}
-.node:not(:first-child)::after{content:"";position:absolute;right:calc(100% + 3px);top:50%;margin-top:-7px;border:7px solid transparent;border-left:11px solid var(--ink);border-right:0}
-.fork{display:grid;gap:14px;border:0;padding:0;background:none}
-.fork::before,.fork::after{margin-right:-3px}
-.fork div{border:3px solid var(--ink);border-radius:18px;padding:18px}
-.fork .n{background:var(--mint)}.fork .x{background:#ffe3c4}.me{background:var(--orange)}
-.loop{grid-column:2/-1;margin:0 10% 0 10%!important;padding:18px 24px 12px;border:3px solid var(--ink);border-top:0;border-radius:0 0 22px 22px;text-align:center;font-weight:600;position:relative;margin-top:14px!important}
-.loop::before{content:"";position:absolute;left:-9px;top:-6px;border:7.5px solid transparent;border-bottom:11px solid var(--ink);border-top:0}
+/* System diagram: script.js draws the lines and moves the tokens */
+.sys{position:relative;display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;gap:58px 48px;margin-top:40px}
+.sys>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.sys path{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:7 7;animation:flow .9s linear infinite}
+.sys path.lead-line{stroke:var(--deep)}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.node,.tier{border:3px solid var(--ink);border-radius:18px;background:#fff;transition:transform .3s,box-shadow .3s}
+.node{padding:18px;align-self:center}
+.node h3,.tier h3{font-size:20px}.node p{font-size:15px;line-height:1.45;margin-top:8px}
+.node.on,.tier.on{transform:translateY(-4px);box-shadow:0 8px 0 var(--orange)}.me.on{box-shadow:0 8px 0 var(--ink)}
+.fork{display:grid;gap:22px}.n.node{background:var(--mint)}.x.node{background:#ffe3c4}.me.node{background:var(--orange)}
+#s-rev{grid-column:3/5}
+.tier{grid-column:1/-1;padding:22px 26px 24px}.tier h3{font-size:24px}
+.tier div{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:12px}.tier p{font-size:16px;line-height:1.45}
 /* Rail: where each job sits, follows the reader through Experience */
 .rail{position:sticky;top:80px;z-index:2;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;background:#fff;padding:18px 0 14px;margin-top:28px}
 .rail b{font-size:22px;letter-spacing:-.02em}.rail span{color:var(--soft);font-size:15px}
@@ -146,8 +148,7 @@ nav a.here{text-decoration:underline;text-decoration-thickness:3px;text-decorati
 @media(max-width:860px){nav a:not(.btn){display:none}}
 @media(prefers-reduced-motion:reduce){.ride .wh{transform:none}}
 @media(max-width:680px){.mx{grid-template-columns:1fr 1fr}.mx h4{grid-column:1/-1;margin-top:14px}.mx .x.hd{grid-column:1}.mx div{padding:14px;font-size:15px}}
-@media(max-width:1080px){.sys{grid-template-columns:minmax(0,1fr);gap:34px;max-width:560px}
-.node:not(:first-child)::before{right:auto;left:50%;top:auto;bottom:calc(100% + 3px);width:3px;height:34px;margin:0}
-.node:not(:first-child)::after{right:auto;left:50%;top:auto;bottom:calc(100% + 3px);margin:0 0 0 -5.5px;border:7px solid transparent;border-top:11px solid var(--ink);border-bottom:0}
-.fork::before,.fork::after{margin-bottom:-3px!important}.fork{grid-template-columns:1fr 1fr}.loop{grid-column:auto;margin:-20px 0 0!important}.loop::before{display:none}}
-@media(max-width:440px){.fork div{padding:14px 12px}.fork h3{font-size:18px}}
+@media(max-width:1200px){.sys{grid-template-columns:minmax(0,1fr);gap:44px;max-width:640px;padding-right:30px}#s-rev{grid-column:auto}
+.fork{grid-template-columns:1fr 1fr;gap:14px}.tier{padding:20px}.tier div{grid-template-columns:1fr;gap:14px}}
+@media(max-width:440px){.fork .node{padding:14px 12px}.fork h3{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.sys path{animation:none}}
