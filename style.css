@@ -77,6 +77,10 @@ input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff
 .end p{margin-top:14px;font-size:18px}
 .end .btn{background:#fff}
 
+.mxh{margin:64px 0 20px;font-size:clamp(24px,2.3vw,32px)}
+.mx{display:grid;grid-template-columns:8em minmax(0,1fr) minmax(0,1fr);gap:8px}
+.mx h4{margin:0;align-self:center;font-size:19px}.mx div{border-radius:14px;padding:16px 20px;line-height:1.45}
+.mx .x{background:#ffe3c4}.mx .n{background:var(--mint)}.mx .hd{font-weight:700;padding-block:10px}.mx .x.hd{grid-column:2;background:var(--orange)}.mx .n.hd{background:#7fdcc2}
 /* Rail: where each job sits, follows the reader through Experience */
 .rail{position:sticky;top:80px;z-index:2;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;background:#fff;padding:18px 0 14px;margin-top:28px}
 .rail b{font-size:22px;letter-spacing:-.02em}.rail span{color:var(--soft);font-size:15px}
@@ -147,3 +151,4 @@ nav a.here{text-decoration:underline;text-decoration-thickness:3px;text-decorati
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media(max-width:860px){nav a:not(.btn){display:none}}
 @media(prefers-reduced-motion:reduce){.ride .wh{transform:none}}
+@media(max-width:680px){.mx{grid-template-columns:1fr 1fr}.mx h4{grid-column:1/-1;margin-top:14px}.mx .x.hd{grid-column:1}.mx div{padding:14px;font-size:15px}}
