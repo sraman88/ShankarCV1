@@ -101,9 +101,11 @@ nav .btn{min-height:44px;font-size:15px}
 .hills{animation:roll 9s linear infinite}@keyframes roll{to{transform:translateX(-240px)}}
 .road{animation:roll 2.4s linear infinite}
 .bob{animation:bob .6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-1.5px)}}
-.files g{animation:file 3.6s calc(var(--i)*1.2s) ease-in infinite both}@keyframes file{0%{transform:none;opacity:0}15%{opacity:1}60%,100%{transform:translateX(66px)}}
+.ride-by{animation:rideby 7s -2.2s linear infinite}@keyframes rideby{from{transform:translateX(-172px)}to{transform:translateX(182px)}}
+.box{transform-origin:50% 100%;animation:gulp 1.2s 1s infinite}@keyframes gulp{0%,55%,100%{transform:none}70%{transform:scale(1.05,.95)}85%{transform:scale(.98,1.03)}}
+.files>g{animation:file 3.6s calc(var(--i)*1.2s) ease-in infinite both}@keyframes file{0%{transform:none;opacity:0}15%{opacity:1}60%,100%{transform:translateX(66px)}}
 .load rect{transform-origin:left;animation:load 3.6s calc(var(--i)*1.2s + 1.8s) ease-out infinite both}@keyframes load{0%{transform:scaleX(.1)}35%,100%{transform:none}}
-.led circle{animation:led .9s calc(var(--i)*.27s) steps(1) infinite}@keyframes led{50%{fill:#ff8a1f}}
+.led circle{animation:led .7s calc(var(--i)*.27s) steps(1) infinite}@keyframes led{50%{fill:#3ddc97}}
 .wifi path{animation:wifi 1.8s calc(var(--i)*.25s) infinite both}@keyframes wifi{0%,100%{opacity:.15}40%{opacity:1}}
 .rock{transform-origin:50% 90%;animation:rock 3.2s ease-in-out infinite alternate}@keyframes rock{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-4px)}}
 .wave{animation:wave 5s linear infinite}.wave.two{animation-duration:3.4s;animation-direction:reverse}@keyframes wave{to{transform:translateX(-120px)}}
