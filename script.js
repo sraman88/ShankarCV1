@@ -282,6 +282,16 @@
   }).observe(sys);
 }
 
+// Outside-work pictures move only while they are on screen
+{
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const seen = new IntersectionObserver(all => all.forEach(({ target: s, isIntersecting: on }) => {
+    s.classList.toggle('idle', !on);
+    if (on && !still.matches) s.unpauseAnimations(); else s.pauseAnimations();
+  }));
+  document.querySelectorAll('.out4 svg').forEach(s => seen.observe(s));
+}
+
 // Scroll ride, current nav link, and the job shown on the Experience rail
 {
   const root = document.documentElement;
