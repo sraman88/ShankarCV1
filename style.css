@@ -107,9 +107,13 @@ nav .btn{min-height:44px;font-size:15px}
 .load rect{transform-origin:left;animation:load 3.6s calc(var(--i)*1.2s + 1.8s) ease-out infinite both}@keyframes load{0%{transform:scaleX(.1)}35%,100%{transform:none}}
 .led circle{animation:led .7s calc(var(--i)*.27s) steps(1) infinite}@keyframes led{50%{fill:#3ddc97}}
 .wifi path{animation:wifi 1.8s calc(var(--i)*.25s) infinite both}@keyframes wifi{0%,100%{opacity:.15}40%{opacity:1}}
-.rock{transform-origin:50% 90%;animation:rock 3.2s ease-in-out infinite alternate}@keyframes rock{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-4px)}}
-.wave{animation:wave 5s linear infinite}.wave.two{animation-duration:3.4s;animation-direction:reverse}@keyframes wave{to{transform:translateX(-120px)}}
-.glow{transform-origin:center;animation:glow 2.4s ease-in-out infinite alternate}@keyframes glow{to{transform:scale(1.12)}}
+.pour{transform-origin:0 50%;animation:pour 6s ease-in-out infinite}@keyframes pour{0%,6%,62%,100%{transform:none}14%,54%{transform:rotate(24deg)}}
+.drops circle{opacity:0;animation:drop .7s calc(var(--i)*.23s) ease-in infinite}@keyframes drop{0%{opacity:1;transform:none}100%{opacity:1;transform:translate(12px,32px)}}
+.drops{animation:drops 6s steps(1) infinite}@keyframes drops{0%{opacity:0}14%{opacity:1}54%{opacity:0}}
+.roots path{stroke-dasharray:1;animation:roots 6s ease-out infinite}@keyframes roots{0%,14%{stroke-dashoffset:1}60%,94%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.sprout{transform-origin:50% 100%;animation:sprout 6s ease-out infinite}@keyframes sprout{0%,56%{transform:scale(0)}74%{transform:scale(1.12)}80%,94%{transform:none}100%{transform:scale(0)}}
+.laugh>g{transform-origin:50% 100%;animation:laugh 6s calc(var(--i)*.12s) ease-in-out infinite}@keyframes laugh{0%,12%,20%,28%,36%,44%,52%,100%{transform:none}16%,24%,32%,40%,48%{transform:translateY(-4px) rotate(5deg)}}
+.out4 a{text-decoration-thickness:2px;text-underline-offset:3px}
 .sub{animation:sub 4s ease-in-out infinite}@keyframes sub{0%,15%{transform:none}30%{transform:translate(38px,-24px)}45%,92%{transform:translate(76px,23px)}100%{transform:none}}
 .arc{stroke-dasharray:1;animation:arc 4s ease-in-out infinite}@keyframes arc{0%,15%{stroke-dashoffset:1}45%,88%{stroke-dashoffset:0;opacity:1}95%,100%{stroke-dashoffset:0;opacity:0}}
 .ok{transform-origin:center;animation:ok 4s infinite}@keyframes ok{0%,45%{transform:scale(0)}54%{transform:scale(1.2)}60%,90%{transform:none}97%,100%{transform:scale(0)}}
