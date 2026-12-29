@@ -14,68 +14,140 @@
   }).join('');
 }
 
-// Illustration: internal moves fill roles first, then external hires. Not hiring data.
+// My side of the table: two queues come to me, I send each person to the matching role behind me.
+// An illustration of the approach. It carries no hiring data.
 {
-  const ROLES = 48, canvas = document.getElementById('cv'), ctx = canvas.getContext('2d');
+  const canvas = document.getElementById('cv'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const inside = 20, start = performance.now();
+  const ROLES = ['Data scientist', 'ML engineer', 'Data engineer', 'Analytics lead', 'BI developer'];
+  // [queue, skill, role index]; no index means no match yet
+  const VISITS = [
+    ['in', 'Data engineer', 2], ['in', 'Analytics lead', 3], ['out', 'ML engineer', 1],
+    ['out', 'Sales manager'], ['out', 'Data scientist', 0], ['out', 'BI developer', 4],
+  ];
+  const EACH = 3.3, LOOP = VISITS.length * EACH + 3.5, INK = '#111';
+  const SKIN = ['#8d5a3a', '#c98f62', '#6f4429', '#b97c50', '#e0ac7e'];
+  const start = performance.now() + (still.matches || scrollY > 40 ? 0 : 3000); // wait for the CV sheet
   let W = 0, H = 0, visible = true, frame = 0;
-  // Fixed shuffle, so redeployed and hired roles are mixed across the grid
-  const order = [...Array(ROLES).keys()].sort((a, b) => (a * 29) % 53 - (b * 29) % 53);
+
+  const ease = p => { p = Math.min(1, Math.max(0, p)); return p * p * (3 - 2 * p); };
+  const box = (x, y, w, h, r, fill, line) => {
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (line) { ctx.strokeStyle = INK; ctx.lineWidth = line; ctx.stroke(); }
+  };
+  const dot = (x, y, r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
+  const text = (s, x, y, size = 14, fill = INK, align = 'left', weight = 650) => {
+    ctx.font = `${weight} ${size}px "Schibsted Grotesk",sans-serif`; ctx.fillStyle = fill; ctx.textAlign = align; ctx.fillText(s, x, y);
+  };
+  function bubble(s, x, y, fill = '#fff', ink = INK) {
+    ctx.font = '700 14px "Schibsted Grotesk",sans-serif';
+    const w = ctx.measureText(s).width + 20, l = Math.min(Math.max(2, x - w / 2), W - w - 2);
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(x - 7, y - 2); ctx.lineTo(x + 7, y - 2); ctx.lineTo(x, y + 8); ctx.fill();
+    box(l, y - 28, w, 28, 9, fill, 2.5);
+    text(s, l + w / 2, y - 9, 14, ink, 'center', 700);
+  }
+  // Feet at x, y
+  function person(x, y, k, shirt, skin, step) {
+    const lift = Math.abs(Math.sin(step)) * 3 * k;
+    ctx.strokeStyle = INK; ctx.lineWidth = 4 * k; ctx.lineCap = 'round';
+    const s = Math.sin(step) * 5 * k;
+    ctx.beginPath(); ctx.moveTo(x - 4 * k, y - 15 * k); ctx.lineTo(x - 4 * k + s, y); ctx.moveTo(x + 4 * k, y - 15 * k); ctx.lineTo(x + 4 * k - s, y); ctx.stroke();
+    box(x - 10 * k, y - 38 * k - lift, 20 * k, 25 * k, 7 * k, shirt, 2);
+    dot(x, y - 47 * k - lift, 8.5 * k, skin);
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y - 48.5 * k - lift, 8.8 * k, Math.PI, 0); ctx.fill();
+  }
+  function me(x, y, k, lean, point) {
+    // chair, shirt, arms, head with beard, then the table in front
+    box(x - 25 * k, y - 62 * k, 50 * k, 60 * k, 12 * k, '#b85200');
+    box(x - 22 * k, y - 52 * k, 44 * k, 56 * k, 15 * k, INK);
+    ctx.lineCap = 'round'; ctx.lineWidth = 9 * k; ctx.strokeStyle = '#9a623e';
+    const arm = (sx, tx, ty) => { ctx.beginPath(); ctx.moveTo(sx, y - 34 * k); ctx.lineTo(tx, ty); ctx.stroke(); };
+    arm(x - 19 * k, x - 34 * k, y - 10 * k);
+    if (point > 0) arm(x + 19 * k, x + (30 + 14 * point) * k, y - (10 + 34 * point) * k); else arm(x + 19 * k, x + 32 * k, y - 10 * k);
+    const hx = x + lean * 3 * k, hy = y - 74 * k;
+    dot(hx - 17 * k, hy + 1 * k, 4 * k, '#9a623e'); dot(hx + 17 * k, hy + 1 * k, 4 * k, '#9a623e');
+    ctx.fillStyle = '#a96d46'; ctx.beginPath(); ctx.ellipse(hx, hy, 17 * k, 21 * k, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2a2320'; ctx.beginPath(); ctx.ellipse(hx, hy, 17 * k, 21.5 * k, 0, .12, Math.PI - .12); ctx.quadraticCurveTo(hx, hy + 9 * k, hx + 17 * k, hy + 2.5 * k); ctx.fill();
+    ctx.strokeStyle = '#f3e4d8'; ctx.lineWidth = 2.2 * k; ctx.beginPath(); ctx.arc(hx + lean * k, hy + 9 * k, 5 * k, .3, Math.PI - .3); ctx.stroke();
+    for (const d of [-6.5, 6.5]) {
+      dot(hx + (d + lean * 1.5) * k, hy - 3 * k, 2.1 * k, INK);
+      ctx.strokeStyle = '#2a2320'; ctx.lineWidth = 2.4 * k; ctx.beginPath(); ctx.moveTo(hx + (d - 3.5 + lean * 1.5) * k, hy - 8.5 * k); ctx.lineTo(hx + (d + 3.5 + lean * 1.5) * k, hy - 8.5 * k); ctx.stroke();
+    }
+    box(x - 52 * k, y - 8 * k, 104 * k, 14 * k, 4 * k, '#fff', 2.5);
+    box(x - 44 * k, y + 6 * k, 88 * k, 34 * k, 3 * k, '#fff', 2.5);
+    text('Shankar', x, y + 28 * k, 14, INK, 'center', 750);
+  }
 
   function draw(now) {
-    const t = still.matches ? 99 : ((now - start) / 1000) % 9;
-    const cols = 6, rows = 8, gridW = Math.min(W * .42, 270), gx = W - gridW, top = 26;
-    const step = Math.min(gridW / cols, (H - top) / rows), size = step * .78, x0 = W - step * cols + (step - size) / 2;
-    const src = { in: [36, top + (H - top) * .24], out: [36, top + (H - top) * .76] };
+    const t = still.matches ? LOOP - .1 : Math.max(0, (now - start) / 1000) % LOOP;
+    const small = W < 480, k = small ? .85 : 1.15;
+    const cardW = small ? 112 : 168, cardX = W - cardW, top = 26, gap = 9, cardH = (H - top - gap * 4) / 5;
+    const cx = small ? W * .43 : W * .47, cy = H * .56, near = 46 * k + 16, space = small ? 27 : 42;
+    const lane = { in: H * .36, out: H * .93 }, desk = [cx - near - 6, cy + 34 * k];
     ctx.clearRect(0, 0, W, H);
-    ctx.font = '600 14px "Schibsted Grotesk",sans-serif';
-    ctx.fillStyle = '#111';
-    ctx.textAlign = 'left';
-    ctx.fillText('Open roles', x0, 14);
-    ctx.fillText('Inside', 0, src.in[1] - 48);
-    ctx.fillText('Market', 0, src.out[1] - 48);
 
-    for (const [key, n] of [['in', inside], ['out', ROLES - inside]]) {
-      const [cx, cy] = src[key];
-      ctx.fillStyle = 'rgba(17,17,17,.12)';
-      ctx.beginPath(); ctx.arc(cx, cy, 34, 0, 7); ctx.fill();
-      ctx.fillStyle = key === 'in' ? '#fff' : '#111';
-      for (let i = 0; i < Math.min(n, 19); i++) {
-        const a = i * 2.4, r = 6.2 * Math.sqrt(i);
-        ctx.beginPath(); ctx.arc(cx + r * Math.cos(a), cy + r * Math.sin(a), 4, 0, 7); ctx.fill();
+    text('Inside the company', 0, lane.in - 74 * k, small ? 13 : 15);
+    text('From the market', 0, lane.out - 74 * k, small ? 13 : 15);
+    text(small ? 'Open roles' : 'Open roles behind me', cardX, 15, small ? 13 : 15);
+
+    const filled = {}, moving = [], cur = Math.floor(t / EACH), since = t - cur * EACH, v = VISITS[cur];
+    VISITS.forEach(([q, , role], i) => { if (role !== undefined && t >= i * EACH + 3) filled[role] = q; });
+    ROLES.forEach((name, i) => {
+      const y = top + i * (cardH + gap), f = filled[i], hot = v && v[2] === i && since > 1.05;
+      box(cardX + 1.5, y, cardW - 3, cardH, 12, f === 'in' ? '#fff' : f === 'out' ? INK : hot ? '#ffc48a' : 'rgba(17,17,17,.12)', f || hot ? 2.5 : 0);
+      text(name, cardX + 12, y + cardH / 2 - (f ? 3 : -5), small ? 13 : 16, f === 'out' ? '#fff' : INK, 'left', 700);
+      if (f) text(f === 'in' ? 'From inside' : 'Hired', cardX + 12, y + cardH / 2 + 15, 13, f === 'out' ? '#fff' : INK, 'left', 500);
+    });
+
+    for (const q of ['in', 'out']) {
+      const mine = VISITS.map((x, i) => [x, i]).filter(([x]) => x[0] === q);
+      const gone = mine.reduce((n, [, i]) => n + ease((t - i * EACH) / .8), 0), walking = gone % 1 > .02 && gone % 1 < .98;
+      const shirt = q === 'in' ? '#fff' : INK, head = cx - near - (small ? 22 : 62);
+      for (let i = 9; i >= 0; i--) {
+        const skin = SKIN[(i * 2 + (q === 'in' ? 0 : 1)) % 5], own = mine[i], s = own ? t - own[1] * EACH : -1;
+        if (s <= 0) {
+          const x = head - (i - gone) * space;
+          ctx.globalAlpha = Math.min(1, Math.max(0, (x - 8 * k) / 12)); // fade in at the back of the queue
+          person(x, lane[q], k, shirt, skin, walking ? t * 11 + i : 0);
+          ctx.globalAlpha = 1; continue;
+        }
+        moving.push([own[0], s, shirt, skin, [head, lane[q]]]);
       }
     }
-    order.forEach((slot, i) => {
-      const own = i < inside, x = x0 + (slot % cols) * step, y = top + Math.floor(slot / cols) * step;
-      ctx.fillStyle = 'rgba(17,17,17,.12)';
-      ctx.beginPath(); ctx.roundRect(x, y, size, size, 5); ctx.fill();
-      // Internal moves land first, hires follow
-      const go = own ? .3 + i * .06 : 1.2 + (i - inside) * .09;
-      const p = Math.min(1, Math.max(0, (t - go) / (own ? 1 : 1.9)));
-      if (!p) return;
-      ctx.fillStyle = own ? '#fff' : '#111';
-      if (p === 1) { ctx.beginPath(); ctx.roundRect(x, y, size, size, 5); ctx.fill(); return; }
-      const e = p * p * (3 - 2 * p), [sx, sy] = src[own ? 'in' : 'out'];
-      const ax = sx, ex = x + size / 2, ey = y + size / 2, mx = (ax + gx) / 2;
-      const bz = (a, b, c, d) => (1 - e) ** 3 * a + 3 * (1 - e) ** 2 * e * b + 3 * (1 - e) * e * e * c + e ** 3 * d;
-      ctx.beginPath(); ctx.arc(bz(ax, mx, mx, ex), bz(sy, sy, ey, ey), 6, 0, 7); ctx.fill();
-    });
+    const front = [];
+    for (const [[, , role], s, shirt, skin, from] of moving) {
+      if (s < 1.6) {
+        const p = ease(s / .8);
+        front.push(() => person(from[0] + (desk[0] - from[0]) * p, from[1] + (desk[1] - from[1]) * p, k, shirt, skin, s < .8 ? t * 11 : 0));
+      } else if (s < 3) {
+        const p = ease((s - 1.6) / 1.4), up = role === undefined ? 0 : top + role * (cardH + gap) + cardH / 2 < cy ? -1 : 1;
+        if (role === undefined) { front.push(() => person(desk[0] - (desk[0] + 40) * p, desk[1] + (H * .7 - desk[1]) * p, k, shirt, skin, t * 11)); continue; }
+        // Walk round the table, over or under me, to the matching role
+        const ex = cardX + cardW * .6, ey = top + role * (cardH + gap) + cardH / 2 + 24 * k, my = up < 0 ? cy - 112 * k - 36 : cy + 108 * k;
+        const rise = ease(p / .4), land = ease((p - .65) / .35), px = desk[0] + (ex - desk[0]) * ease((p - .28) / .72);
+        const py = p < .5 ? desk[1] + (my - desk[1]) * rise : my + (ey - my) * land;
+        front.push(() => person(px, py, k, shirt, skin, t * 11));
+      }
+    }
+    const deciding = v && since > 1.05 && since < 3;
+    me(cx, cy, k * 1.1, !v ? 0 : since < 1.05 ? -1 : v[2] === undefined ? -1 : 1, deciding && v[2] !== undefined ? ease((since - 1.05) / .3) : 0);
+    front.forEach(f => f());
+    if (v && since > .75 && since < 1.6) bubble(v[1], desk[0], desk[1] - 62 * k);
+    if (deciding) bubble(v[2] === undefined ? "Not yet, let's keep in touch" : 'Come on in', cx + (small ? 6 : 10), cy - 112 * k, INK, '#fff');
   }
 
   function loop(now) { draw(now); frame = visible && !still.matches ? requestAnimationFrame(loop) : 0; }
   function kick() { cancelAnimationFrame(frame); frame = requestAnimationFrame(loop); }
-
-  const sizeWatch = new ResizeObserver(() => {
+  new ResizeObserver(() => {
     const d = Math.min(devicePixelRatio || 1, 2);
     W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = W * d; canvas.height = H * d;
     ctx.setTransform(d, 0, 0, d, 0, 0);
     draw(performance.now());
-  });
+  }).observe(canvas);
   still.addEventListener('change', kick);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }).observe(canvas);
-  sizeWatch.observe(canvas);
   document.fonts?.ready.then(kick);
 }
 
