@@ -14,25 +14,14 @@
   }).join('');
 }
 
-// Redeploy-or-hire model
+// Illustration: internal moves fill roles first, then external hires. Not hiring data.
 {
-  const $ = id => document.getElementById(id);
-  const ROLES = 48, canvas = $('cv'), ctx = canvas.getContext('2d');
+  const ROLES = 48, canvas = document.getElementById('cv'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let W = 0, H = 0, inside = 14, start = performance.now(), visible = true, frame = 0;
+  const inside = 20, start = performance.now();
+  let W = 0, H = 0, visible = true, frame = 0;
   // Fixed shuffle, so redeployed and hired roles are mixed across the grid
   const order = [...Array(ROLES).keys()].sort((a, b) => (a * 29) % 53 - (b * 29) % 53);
-
-  function calc() {
-    const mix = +$('mix').value / 100, red = +$('red').value, hire = +$('hir').value;
-    inside = Math.round(ROLES * mix);
-    $('mixo').textContent = Math.round(mix * 100) + '%';
-    $('redo').textContent = red;
-    $('hiro').textContent = hire;
-    // Headline figures use the same whole number of people that is drawn
-    $('avg').textContent = Math.round((inside * red + (ROLES - inside) * hire) / ROLES) + ' days';
-    $('sav').textContent = (inside * (hire - red)).toLocaleString('en-IN');
-  }
 
   function draw(now) {
     const t = still.matches ? 99 : ((now - start) / 1000) % 9;
@@ -44,8 +33,8 @@
     ctx.fillStyle = '#111';
     ctx.textAlign = 'left';
     ctx.fillText('Open roles', x0, 14);
-    ctx.fillText('Inside: ' + inside, 0, src.in[1] - 48);
-    ctx.fillText('Market: ' + (ROLES - inside), 0, src.out[1] - 48);
+    ctx.fillText('Inside', 0, src.in[1] - 48);
+    ctx.fillText('Market', 0, src.out[1] - 48);
 
     for (const [key, n] of [['in', inside], ['out', ROLES - inside]]) {
       const [cx, cy] = src[key];
@@ -84,14 +73,8 @@
     ctx.setTransform(d, 0, 0, d, 0, 0);
     draw(performance.now());
   });
-  for (const id of ['mix', 'red', 'hir']) $(id).addEventListener('input', () => {
-    calc();
-    if (id === 'mix') start = performance.now() - 2500;
-    kick();
-  });
   still.addEventListener('change', kick);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }).observe(canvas);
-  calc();
   sizeWatch.observe(canvas);
   document.fonts?.ready.then(kick);
 }
