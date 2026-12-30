@@ -314,3 +314,92 @@
   addEventListener('resize', ask);
   update();
 }
+
+// Recommendations: each person walks in, opens an envelope, and their letter unfolds
+{
+  const post = document.getElementById('post'), stage = post.querySelector('.stage'), who = post.querySelector('.who'), ctl = post.querySelector('.ctl');
+  const letters = [...post.querySelectorAll('.letter')], house = post.querySelector('.walkers');
+  const btn = Object.fromEntries([...ctl.children].map(b => [b.dataset.a, b]));
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const shirts = ['#ff8a1f', '#3ddc97', '#ffc23d', '#5cc8e8', '#f59ab5'];
+  const leg = side => `<g class="th ${side}"><path d="M62 116V150"/><g class="sh"><path d="M62 150V186H74"/></g></g>`;
+  const walkers = shirts.map(fill => {
+    house.insertAdjacentHTML('beforeend', `<svg class="walker" viewBox="0 0 142.5 190"><g fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${leg('b')}${leg('f')}<g class="bodyb"><path class="ar" d="M62 70L52 92L60 110"/><path d="M50 62Q62 54 74 62L76 118H48Z" fill="${fill}"/><circle cx="64" cy="34" r="17" fill="#fff"/><path d="M73 32V35" stroke-width="4"/><path class="slip" d="M94 78H128V98H94Z" fill="#fff" stroke-width="3"/><path d="M88 76H134V108H88Z" fill="#ffe3c4" stroke-width="4"/><path class="flap" d="M88 76L111 94L134 76Z" fill="#fff" stroke-width="4"/><path d="M66 72L78 96L92 98"/></g></g></svg>`);
+    return house.lastElementChild;
+  });
+  letters.forEach((l, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = l.querySelector('b').textContent;
+    b.onclick = () => show(i);
+    who.append(b);
+  });
+  const tabs = [...who.children];
+  let now = -1, first = 0, run = 0, left = 0, total = 1, reading = false, paused = false, seen = false, over = false, every = false;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const play = (el, frames, opt) => el.animate(frames, { fill: 'both', ...opt }).finished.catch(() => {});
+
+  // Where the letter sits when it is still folded inside the envelope
+  function folded(i) {
+    const l = letters[i].getBoundingClientRect(), e = walkers[i].getBoundingClientRect(), k = e.width / 142.5;
+    const s = 46 * k / l.width;
+    return `translate(${e.left + 111 * k - l.left - l.width / 2}px,${e.top + 72 * k - l.top - l.height / 2}px) scale(${s})`;
+  }
+  async function walk(i, from, to, ms) {
+    const w = walkers[i];
+    w.classList.add('on', 'walking');
+    await play(w, { transform: [`translateX(${from}px)`, `translateX(${to}px)`] }, { duration: ms });
+    w.classList.remove('walking');
+  }
+  async function leave(i) {
+    const w = walkers[i];
+    await play(letters[i], [{ transform: 'none', clipPath: 'inset(-20px)' }, { transform: 'none', clipPath: 'inset(36% 0)', offset: .4 }, { transform: folded(i), clipPath: 'inset(36% 0)' }], { duration: 480, easing: 'ease-in' });
+    letters[i].classList.remove('on'); w.classList.remove('open');
+    walk(i, 0, stage.clientWidth, 1500).then(() => { if (now !== i) w.classList.remove('on'); });
+  }
+  async function show(i, polite) {
+    const me = ++run, old = now;
+    now = i; reading = false;
+    tabs.forEach((t, k) => { t.toggleAttribute('aria-current', k === i); if (k === i) t.setAttribute('aria-current', 'true'); t.style.setProperty('--t', 0); });
+    if (polite && old >= 0 && old !== i) { await leave(old); if (me !== run) return; }
+    else [...letters, ...walkers].forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.classList.remove('on', 'open', 'walking'); });
+    const w = walkers[i];
+    w.getAnimations().forEach(a => a.cancel());
+    await walk(i, -w.getBoundingClientRect().right + stage.getBoundingClientRect().left, 0, 1500);
+    if (me !== run) return;
+    w.classList.add('open');
+    await wait(480);
+    if (me !== run) return;
+    letters[i].classList.add('on');
+    await play(letters[i], [{ transform: folded(i), clipPath: 'inset(36% 0)' }, { transform: 'none', clipPath: 'inset(36% 0)', offset: .55 }, { transform: 'none', clipPath: 'inset(-20px)' }], { duration: 950, easing: 'ease-out' });
+    if (me !== run) return;
+    letters[i].getAnimations().forEach(a => a.cancel());
+    total = left = 2500 + letters[i].textContent.split(/\s+/).length * 270;
+    reading = true;
+  }
+  const step = d => show((now + d + letters.length) % letters.length, true);
+  btn.next.onclick = () => step(1);
+  btn.prev.onclick = () => step(-1);
+  btn.pause.onclick = () => { paused = !paused; btn.pause.textContent = paused ? 'Play' : 'Pause'; };
+  btn.all.onclick = () => set(!every);
+  function set(on) {
+    every = on; run++; reading = false;
+    post.classList.toggle('every', on); post.classList.toggle('live', !on);
+    btn.all.textContent = on ? 'One letter at a time' : 'Show all letters';
+    [...letters, ...walkers].forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.classList.remove('on', 'open', 'walking'); });
+    if (!on) { if (seen) show(Math.max(0, now)); else { first = Math.max(0, now); now = -1; } }
+  }
+  // Time to read, held while the pointer is on the letter, the tab is hidden or the section is off screen
+  setInterval(() => {
+    if (!reading || every) return;
+    if (!paused && !over && seen && !document.hidden) left -= 200;
+    tabs[now].style.setProperty('--t', 1 - Math.max(0, left) / total);
+    if (left <= 0) { reading = false; step(1); }
+  }, 200);
+  const box = post.querySelector('.letters');
+  box.onpointerenter = e => { over = e.pointerType === 'mouse'; };
+  box.onpointerleave = () => { over = false; };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && now < 0 && !every) show(first); }, { threshold: .3 }).observe(stage);
+  const mode = () => { who.hidden = ctl.hidden = still.matches; set(still.matches); };
+  still.addEventListener('change', mode);
+  mode();
+}

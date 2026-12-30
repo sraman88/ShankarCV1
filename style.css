@@ -53,10 +53,6 @@ nav .btn{min-height:44px;font-size:15px}
 .lv strong{text-align:right;font-size:22px}
 .lv+p{font-size:14px;color:var(--soft);margin-top:14px}
 
-.quotes{display:grid;grid-template-columns:1fr 1fr;gap:32px 72px;margin-top:40px}
-.quotes blockquote{font-size:clamp(21px,2.1vw,28px);line-height:1.3;letter-spacing:-.015em;font-weight:600}
-.quotes figcaption{margin-top:18px;font-size:15px;color:var(--soft)}
-.quotes figcaption b{color:var(--ink);display:block}
 .end{background:var(--orange)}
 .end .in{display:flex;flex-wrap:wrap;gap:32px;align-items:end;justify-content:space-between}
 .end p{margin-top:14px;font-size:18px}
@@ -95,6 +91,29 @@ nav .btn{min-height:44px;font-size:15px}
 .on .tick path,.on .trend path:last-child,.on .req path{animation:ink .8s ease-out backwards}.req path{stroke-dasharray:60}
 .on .req path{animation-name:ink60}
 @keyframes grow{from{transform:scaleY(.1)}}@keyframes hop{50%{transform:translateY(-9px)}}@keyframes ink{from{stroke-dashoffset:1}}@keyframes ink60{from{stroke-dashoffset:60}}
+/* Recommendations: someone walks in with an envelope and their letter unfolds */
+.post{margin-top:36px}.who{display:flex;flex-wrap:wrap;gap:8px 26px}.who[hidden],.ctl[hidden]{display:none}
+.who button{position:relative;padding:12px 0;border:0;background:none;font:inherit;font-size:16px;color:var(--soft);cursor:pointer}
+.who button[aria-current]{color:var(--ink);font-weight:700}.who button::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:4px;border-radius:4px;background:var(--orange);transform:scaleX(var(--t,0));transform-origin:left}
+.letters{display:grid;gap:28px}.letter{background:#fff;border:3px solid var(--ink);border-radius:6px;box-shadow:0 8px 0 var(--orange);padding:clamp(22px,3vw,40px)}
+.letter blockquote{font-size:clamp(17px,1.45vw,20px);line-height:1.6}.letter mark{background:#c4f0e4;color:inherit;font-weight:600;padding:2px 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.letter figcaption{margin-top:20px;font-size:15px;color:var(--soft)}.letter figcaption b{display:block;color:var(--ink);font-size:20px;letter-spacing:-.01em}
+.walkers{display:none}.live .stage{position:relative;overflow-x:clip;margin-top:22px;padding-bottom:12px}
+.live .walkers{display:block;position:absolute;inset:0;border-bottom:4px solid var(--ink)}
+.live .letters{margin-left:250px;padding:12px 8px 56px 0;align-items:center;min-height:380px}.live .letter{grid-area:1/1;visibility:hidden}.live .letter.on{visibility:visible}
+.walker{position:absolute;left:20px;bottom:-4px;width:190px;height:253px;overflow:visible;visibility:hidden}.walker.on{visibility:visible}
+.walker *{transform-box:view-box}.walker .th,.walker .sh,.walker .ar{animation:0s linear infinite}
+.walker .sh{transform-origin:62px 150px}.walker .th{transform-origin:62px 116px}.walker .ar{transform-origin:62px 70px;transform:rotate(16deg)}
+.walker .f{transform:rotate(-9deg)}.walker .b{transform:rotate(9deg)}
+.walking .th{animation:thigh .8s ease-in-out infinite alternate}.walking .sh{animation:shin .8s ease-in-out infinite alternate}.walking .ar{animation:arm .8s ease-in-out infinite alternate}
+.walking .b{animation-delay:-.8s}.walking .b .sh{animation-delay:-.8s}.walking .bodyb{animation:step .4s ease-in-out infinite alternate}
+@keyframes thigh{from{transform:rotate(-27deg)}to{transform:rotate(27deg)}}@keyframes shin{from{transform:rotate(4deg)}45%{transform:rotate(38deg)}to{transform:rotate(16deg)}}
+@keyframes arm{from{transform:rotate(30deg)}to{transform:rotate(-26deg)}}@keyframes step{to{transform:translateY(-4px)}}
+.walker .flap{transform-origin:0 76px;transition:transform .3s}.walker.open .flap{transform:scaleY(-1)}.walker .slip{transition:transform .35s .2s}.walker.open .slip{transform:translateY(-20px)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.ctl button{min-height:44px;padding:8px 20px;border:2px solid var(--ink);border-radius:40px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.ctl button:hover{background:#ffe3c4}.ctl button[data-a=next]{background:var(--orange)}
+.post.every .ctl button:not([data-a=all]),.post.every .who{display:none}
+@media(max-width:760px){.live .walkers{inset:0 0 auto;height:190px}.walker{width:138px;height:184px;left:calc(50% - 80px)}.live .stage{padding-top:212px}.live .letters{margin:0;padding:0 0 12px;align-items:start;min-height:0}.post{display:flex;flex-direction:column}.ctl{order:1;margin-top:12px;gap:8px}.ctl button{padding:8px 14px;font-size:15px}.stage{order:2}.who{gap:0 20px}}
 /* Outside work pictures */
 .out4 svg *{transform-box:fill-box}
 .spin{transform-origin:center;animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
@@ -182,7 +201,7 @@ nav a.here{text-decoration:underline;text-decoration-thickness:3px;text-decorati
 }
 @media(max-width:680px){
  nav a:not(.btn){display:none}
- .quotes,.proj,.talks{grid-template-columns:minmax(0,1fr)}
+ .proj,.talks{grid-template-columns:minmax(0,1fr)}
  .lv{grid-template-columns:7.5em minmax(0,1fr) 1.6em;gap:10px}.lv i{width:16px;height:16px}
 }
 @media(max-width:440px){.out4{grid-template-columns:minmax(0,1fr)}}
