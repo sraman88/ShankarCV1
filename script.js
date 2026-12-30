@@ -321,7 +321,7 @@
   const letters = [...post.querySelectorAll('.letter')], house = post.querySelector('.walkers');
   const btn = Object.fromEntries([...ctl.children].map(b => [b.dataset.a, b]));
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const shirts = ['#ff8a1f', '#3ddc97', '#ffc23d', '#5cc8e8', '#f59ab5'];
+  const shirts = ['#ff8a1f', '#3ddc97', '#b9a4f4', '#ffc23d', '#5cc8e8', '#f59ab5'];
   const leg = side => `<g class="th ${side}"><path d="M62 116V150"/><g class="sh"><path d="M62 150V186H74"/></g></g>`;
   const walkers = shirts.map(fill => {
     house.insertAdjacentHTML('beforeend', `<svg class="walker" viewBox="0 0 142.5 190"><g fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${leg('b')}${leg('f')}<g class="bodyb"><path class="ar" d="M62 70L52 92L60 110"/><path d="M50 62Q62 54 74 62L76 118H48Z" fill="${fill}"/><circle cx="64" cy="34" r="17" fill="#fff"/><path d="M73 32V35" stroke-width="4"/><path class="slip" d="M94 78H128V98H94Z" fill="#fff" stroke-width="3"/><path d="M88 76H134V108H88Z" fill="#ffe3c4" stroke-width="4"/><path class="flap" d="M88 76L111 94L134 76Z" fill="#fff" stroke-width="4"/><path d="M66 72L78 96L92 98"/></g></g></svg>`);
@@ -330,7 +330,7 @@
   letters.forEach((l, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = l.querySelector('b').textContent;
-    b.onclick = () => show(i);
+    b.onclick = () => { bring(); show(i); };
     who.append(b);
   });
   const tabs = [...who.children];
@@ -376,17 +376,19 @@
     total = left = 2500 + letters[i].textContent.split(/\s+/).length * 270;
     reading = true;
   }
+  // On phones the letter sits below the buttons, so bring both into view
+  function bring() { if (innerWidth <= 760) ctl.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   const step = d => show((now + d + letters.length) % letters.length, true);
-  btn.next.onclick = () => step(1);
-  btn.prev.onclick = () => step(-1);
+  btn.next.onclick = () => { bring(); step(1); };
+  btn.prev.onclick = () => { bring(); step(-1); };
   btn.pause.onclick = () => { paused = !paused; btn.pause.textContent = paused ? 'Play' : 'Pause'; };
-  btn.all.onclick = () => set(!every);
+  btn.all.onclick = () => { set(!every); bring(); if (!every) show(Math.max(first, now)); };
   function set(on) {
     every = on; run++; reading = false;
     post.classList.toggle('every', on); post.classList.toggle('live', !on);
     btn.all.textContent = on ? 'One letter at a time' : 'Show all letters';
     [...letters, ...walkers].forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.classList.remove('on', 'open', 'walking'); });
-    if (!on) { if (seen) show(Math.max(0, now)); else { first = Math.max(0, now); now = -1; } }
+    if (!on) { first = Math.max(0, now); now = -1; }
   }
   // Time to read, held while the pointer is on the letter, the tab is hidden or the section is off screen
   setInterval(() => {
